@@ -7,6 +7,8 @@ RUN dnf autoremove -y
 
 RUN rpm -qa | sort
 
+curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.rpm
+rpm -i cockpit-compose-latest.rpm
 
 RUN dnf install -y niri
 #RUN dnf install -y noctalia

@@ -3,3 +3,16 @@ docker
 
 # DLNA
 minidlna
+
+
+# BTRFS
+btrbk
+btrfsmaintanence
+
+# DRIVES
+hdparm
+udisks
+smartd
+
+# UPS
+nut

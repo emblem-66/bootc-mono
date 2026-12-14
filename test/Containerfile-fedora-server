@@ -1,5 +1,42 @@
 FROM quay.io/fedora/fedora-bootc:latest
 
+# Third-party repos (Tailscale)
+#RUN dnf config-manager addrepo --from-repofile=https://pkgs.tailscale.com/stable/fedora/tailscale.repo
+
+RUN dnf install -y --setopt=install_weak_deps=False \
+    # Management
+    cockpit cockpit-storaged cockpit-networkmanager cockpit-selinux cockpit-files \
+    cockpit-machines cockpit-podman \
+    # Network / access
+    tailscale \
+    # firewalld openssh-server avahi nss-mdns \
+    # Storage
+    btrfs-progs btrbk btrfsmaintenance smartmontools hdparm nvme-cli \
+    # File sharing
+    samba samba-client nfs-utils wsdd \
+    # Containers
+    moby-engine docker-compose \
+    # VMs (drop if unused)
+    libvirt-daemon-kvm qemu-kvm virt-install \
+    # UPS
+    nut nut-client \
+    # Backup / sync tooling
+    rsync restic rclone \
+    # Diagnostics
+    lm_sensors intel-gpu-tools libva-utils iperf3 ethtool htop tmux \
+ && dnf clean all
+
+RUN systemctl enable \
+    cockpit.socket sshd firewalld tailscaled docker \
+    smb avahi-daemon wsdd smartd \
+    libvirtd.socket
+
+# Optional: nfs-server (only if you need NFS), nut-* once configured
+
+
+
+
+
 # Copy Homebrew files from the brew image
 # And enable
 COPY --from=ghcr.io/ublue-os/brew:latest /system_files /

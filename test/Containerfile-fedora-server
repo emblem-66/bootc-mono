@@ -10,6 +10,12 @@ RUN --mount=type=cache,dst=/var/cache \
     /usr/bin/systemctl preset brew-update.timer && \
     /usr/bin/systemctl preset brew-upgrade.timer
 
+RUN curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.tar.gz \
+ && curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.tar.gz.sha256 \
+ && sha256sum -c cockpit-compose-latest.tar.gz.sha256 \
+ && tar -xzf cockpit-compose-latest.tar.gz \
+ && sudo mkdir -p /usr/share/cockpit/cockpit-compose \
+ && sudo cp -r cockpit-compose/* /usr/share/cockpit/cockpit-compose/
 
 RUN rpm -qa | sort
 

@@ -7,15 +7,6 @@ RUN dnf autoremove -y
 
 RUN rpm -qa | sort
 
-#RUN curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.rpm \
-# && rpm -i cockpit-compose-latest.rpm
-RUN curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.tar.gz \
- && curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.tar.gz.sha256 \
- && sha256sum -c cockpit-compose-latest.tar.gz.sha256 \
- && tar -xzf cockpit-compose-latest.tar.gz \
- && sudo mkdir -p /usr/share/cockpit/cockpit-compose \
- && sudo cp -r cockpit-compose/* /usr/share/cockpit/cockpit-compose/
-
 RUN dnf install -y niri
 #RUN dnf install -y noctalia
 RUN dnf install -y swaybg swaylock swayidle waybar mako wlogout

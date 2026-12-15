@@ -34,7 +34,14 @@ RUN systemctl enable \
 # Optional: nfs-server (only if you need NFS), nut-* once configured
 
 
-
+#RUN curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.rpm \
+# && rpm -i cockpit-compose-latest.rpm
+RUN curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.tar.gz \
+ && curl -LO https://github.com/RXTX4816/cockpit-compose/releases/latest/download/cockpit-compose-latest.tar.gz.sha256 \
+ && sha256sum -c cockpit-compose-latest.tar.gz.sha256 \
+ && tar -xzf cockpit-compose-latest.tar.gz \
+ && sudo mkdir -p /usr/share/cockpit/cockpit-compose \
+ && sudo cp -r cockpit-compose/* /usr/share/cockpit/cockpit-compose/
 
 
 # Copy Homebrew files from the brew image

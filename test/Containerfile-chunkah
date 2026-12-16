@@ -1,4 +1,4 @@
-FROM quay.io/fedora/fedora-bootc:latest
+FROM quay.io/fedora/fedora-bootc:latest AS builder
 
 RUN mkdir -p /usr/lib/bootupd/updates \
     && cp -r /usr/lib/efi/*/*/* /usr/lib/bootupd/updates
@@ -6,24 +6,17 @@ RUN mkdir -p /usr/lib/bootupd/updates \
 RUN --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf install -y \
-        tailscale
+    dnf install -y tailscale
 
 RUN bootc container lint
 
-# Optional; by default base image metadata (like labels) are lost and need to
-# either be repeated in the final stage or passed in via a build arg like this
-# one. Use with `--build-arg CHUNKAH_CONFIG_STR=$(podman inspect $IMG)`.
+FROM quay.io/coreos/chunkah:latest AS chunkah
 ARG CHUNKAH_CONFIG_STR
-
-FROM quay.io/fedora/fedora-minimal:latest AS builder
-RUN dnf install -y git-core && dnf clean all
-
-FROM quay.io/coreos/chunkah AS chunkah
-ARG CHUNKAH_CONFIG_STR
-RUN --mount=type=bind,target=/run/src,rw \
-    --mount=from=builder,target=/chunkah,ro \
-      chunkah build --output oci:/run/src/out
+RUN --mount=from=builder,src=/,target=/chunkah,ro \
+    --mount=type=bind,target=/run/src,rw \
+    chunkah build --max-layers 128 --prune /sysroot/ --prune /ostree \
+      --label ostree.commit- --label ostree.final-diffid- \
+      --output oci:/run/src/out
 
 FROM oci:out
-ENTRYPOINT ["git"]
+LABEL containers.bootc=1

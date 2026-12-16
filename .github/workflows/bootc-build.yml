@@ -37,7 +37,7 @@ jobs:
               --tag "$IMAGE" \
             | podman load
 
-      - uses: docker/login-action@latest
+      - uses: docker/login-action@master
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

@@ -1,19 +1,13 @@
 FROM quay.io/fedora/fedora-bootc:latest
 
-RUN rpm -qa | sort
+RUN --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    dnf remove -y \
+      'qemu-user-static*' \
+      'sssd*' \
+ && dnf install -y tailscale \
+ && dnf autoremove -y \
+ && systemctl enable tailscaled
 
-RUN dnf remove -y qemu-user-static* sssd*
-RUN dnf autoremove -y
-
-RUN rpm -qa | sort
-
-#RUN dnf install -y niri
-#RUN dnf install -y noctalia
-#RUN dnf install -y swaybg swaylock swayidle waybar mako wlogout
-#RUN dnf install -y alacritty fuzzel nautilus
-
-#RUN dnf install -y tuigreet
-#RUN dnf install -y sddm
-
-
-#RUN rpm -qa | sort
+RUN bootc container lint

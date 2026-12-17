@@ -1,10 +1,13 @@
 name: chunkah splitter containerfile
+
 on:
   workflow_dispatch:
   schedule:
     - cron: "0 0 * * *"
+
 env:
   tag: ghcr.io/${{ github.repository_owner }}/chunkah:test
+
 jobs: 
   build:
     runs-on: ubuntu-latest
@@ -12,8 +15,8 @@ jobs:
       contents: read
       packages: write
     steps:
-    - name: Checkout action
-      uses: actions/checkout@v7
+    - name: Action checkout
+      uses: actions/checkout@main
 #    - name: Build image
 #      run: podman build -f test/Containerfile-chunkah -t ${{ env.tag }} .
 #    - name: Push image
@@ -29,7 +32,30 @@ jobs:
           --build-arg CHUNKAH_CONFIG_STR="$(podman inspect $BASE)" \
           -f test-chunkah/Containerfile-splitter -t ${{ env.tag }} .
 
+#    - name: Push image
+#      run: |
+#        podman push --compression-format=zstd:chunked --force-compression \
+#          --creds=${{ github.actor }}:${{ secrets.GITHUB_TOKEN }} ${{ env.tag }}
+
+    - name: Login
+      uses: docker/login-action@master
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
     - name: Push image
       run: |
-        podman push --compression-format=zstd:chunked --force-compression \
-          --creds=${{ github.actor }}:${{ secrets.GITHUB_TOKEN }} ${{ env.tag }}
+        podman push \
+          --authfile "$HOME/.docker/config.json" \
+          --compression-format=zstd:chunked --force-compression \
+          --digestfile digest.txt \
+          "${{ env.tag }}"
+
+    - name: Cosign
+      uses: sigstore/cosign-installer@v4.1.2
+
+    - name: Sign image
+      run: |
+        IMAGE="${{ env.tag }}"
+        cosign sign --yes "${IMAGE%:*}@$(cat digest.txt)"

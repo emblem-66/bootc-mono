@@ -1,4 +1,4 @@
-name: build
+name: chunkah action
 on:
   workflow_dispatch:
   schedule:

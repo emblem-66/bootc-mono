@@ -5,10 +5,18 @@ RUN --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/run \
     dnf remove -y \
       'qemu-user-static*' \
-      'sssd*' \
- && dnf install -y tailscale \
- && dnf autoremove -y \
+      'sssd*'
+
+RUN --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    dnf install -y tailscale \
  && systemctl enable tailscaled
+
+RUN --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    dnf autoremove -y
 
 RUN bootc container lint
 

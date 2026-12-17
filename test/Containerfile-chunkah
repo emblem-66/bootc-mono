@@ -1,12 +1,14 @@
 FROM quay.io/fedora/fedora-bootc:latest AS builder
 
-RUN mkdir -p /usr/lib/bootupd/updates \
-    && cp -r /usr/lib/efi/*/*/* /usr/lib/bootupd/updates
-
 RUN --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf install -y tailscale
+    dnf remove -y \
+      'qemu-user-static*' \
+      'sssd*' \
+ && dnf install -y tailscale \
+ && dnf autoremove -y \
+ && systemctl enable tailscaled
 
 RUN bootc container lint
 

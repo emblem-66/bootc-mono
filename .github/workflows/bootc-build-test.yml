@@ -13,4 +13,4 @@ jobs:
     uses: ./.github/workflows/bootc-build.yml
     with:
       image-name: bootc-build-test
-      containerfile: test/Containerfile-fedora-minimal
+      containerfile: test-chunkah/Containerfile-action

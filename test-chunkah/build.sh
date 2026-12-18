@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -xeuo pipefail
 
-dnf config-manager setopt fedora-cisco-openh264.enabled=0
+#dnf config-manager setopt fedora-cisco-openh264.enabled=0
 
 remove_packages=(
   'qemu-user-static*'

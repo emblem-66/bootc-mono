@@ -60,7 +60,7 @@ jobs:
           --authfile "$HOME/.docker/config.json" \
           --compression-format=zstd:chunked --force-compression \
           --digestfile digest.txt \
-          "${{ env.tag }}"
+          "$IMAGE"
 
     - name: Cosign
       uses: sigstore/cosign-installer@main

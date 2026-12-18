@@ -1,4 +1,4 @@
-name: chunkah action
+name: chunkah action test
 on:
   workflow_dispatch:
   schedule:

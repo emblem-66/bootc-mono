@@ -7,8 +7,8 @@ remove_packages=(
   'qemu-user-static*'
   'sssd*'
 )
-mapfile -t remove_packages < <(grep -hv '^\s*#\|^\s*$' /ctx/packages/common/debloat)
-[[ ${#remove_packages[@]} -gt 0 ]] && dnf remove -y "${remove_packages[@]}"
+
+dnf remove -y "${remove_packages[@]}"
 
 # Update policies
 sed -i 's|^ExecStart=.*|ExecStart=/usr/bin/bootc update --quiet|' /usr/lib/systemd/system/bootc-fetch-apply-updates.service

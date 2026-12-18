@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
+    - "./.github/workflows/reusable-action.yml"
     - "./.github/workflows/reusable-action-test.yml"
     - "./.github/tests/Containerfile-reusable-workflow-test"
     - "./.github/tests/Packages-reusable-workflow-test"

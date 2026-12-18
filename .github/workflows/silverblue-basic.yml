@@ -1,10 +1,11 @@
-name: Silverblue BASIC
+name: Legacy build action
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 0 * * *"
+#  schedule:
+#    - cron: "0 0 * * *"
 env:
-  tag: ghcr.io/${{ github.repository_owner }}/silverblue:basic
+  base: silverblue
+  tag: ghcr.io/${{ github.repository_owner }}/${base}:latest
 jobs: 
   build:
     runs-on: ubuntu-latest
@@ -13,9 +14,8 @@ jobs:
       packages: write
     steps:
     - name: Checkout action
-      uses: actions/checkout@v6
+      uses: actions/checkout@main
     - name: Build image
-      run: podman build -f silverblue/Containerfile -t ${{ env.tag }} .
+      run: podman build -f /${base}/Containerfile -t ${{ env.tag }} .
     - name: Push image
       run: podman push --creds=${{ github.actor }}:${{ secrets.GITHUB_TOKEN }} ${{ env.tag }}
-

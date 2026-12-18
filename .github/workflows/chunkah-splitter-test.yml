@@ -1,4 +1,4 @@
-name: chunkah splitter
+name: chunkah splitter test
 on:
   workflow_dispatch:
   schedule:

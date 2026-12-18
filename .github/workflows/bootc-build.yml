@@ -39,6 +39,14 @@ jobs:
               --tag "$IMAGE" \
             | podman load
 
+
+
+
+
+
+
+
+
       - name: Login
         uses: docker/login-action@master
         with:

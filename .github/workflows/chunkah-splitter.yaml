@@ -1,7 +1,7 @@
 name: chunkah splitter containerfile
 
 on:
-  workflow_dispatch:
+  workflow_call:
     inputs:
       image-name:
         required: true

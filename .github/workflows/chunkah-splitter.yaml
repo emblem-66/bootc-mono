@@ -2,11 +2,18 @@ name: chunkah splitter containerfile
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 0 * * *"
+    inputs:
+      image-name:
+        required: true
+        type: string
+      containerfile:
+        type: string
+        default: Containerfile
 
 env:
   tag: ghcr.io/${{ github.repository_owner }}/chunkah:test
+  IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image-name }}
+  CHUNKAH: quay.io/coreos/chunkah:latest
 
 jobs: 
   build:
@@ -53,9 +60,7 @@ jobs:
           "${{ env.tag }}"
 
     - name: Cosign
-      uses: sigstore/cosign-installer@v4.1.2
-
-    - name: Sign image
-      run: |
-        IMAGE="${{ env.tag }}"
-        cosign sign --yes "${IMAGE%:*}@$(cat digest.txt)"
+      uses: sigstore/cosign-installer@main
+        
+    - name: Sign
+      run: cosign sign --yes "$IMAGE@$(cat digest.txt)"

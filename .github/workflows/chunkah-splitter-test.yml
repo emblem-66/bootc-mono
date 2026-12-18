@@ -1,0 +1,16 @@
+name: chunkah splitter
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+jobs:
+  my-bootc:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/chunkah-splitter.yml
+    with:
+      image-name: bootc-build-test
+      containerfile: test-chunkah/Containerfile-splitter

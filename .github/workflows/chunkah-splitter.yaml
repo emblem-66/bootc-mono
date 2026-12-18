@@ -29,7 +29,7 @@ jobs:
           --skip-unused-stages=false \
           -v "$PWD:/run/src" --security-opt=label=disable \
           --build-arg CHUNKAH_CONFIG_STR="$(podman inspect $BASE)" \
-          -f test-chunkah/Containerfile-splitter -t ${{ env.tag }} .
+          -f test-chunkah/Containerfile-splitter -t "$IMAGE" .
 
 
 

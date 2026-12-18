@@ -17,9 +17,6 @@ env:
 jobs: 
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
     steps:
     - name: Action checkout
       uses: actions/checkout@main
@@ -45,7 +42,10 @@ jobs:
     
 
     
-    
+
+
+
+
     
     - name: Login
       uses: docker/login-action@master

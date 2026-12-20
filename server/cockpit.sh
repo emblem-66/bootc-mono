@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 
+dnf install -y cockpit
+
+systemctl enable cockpit.service cockpit.socket
 
 # RXTX4816 Cockpit compose
 dnf install -y "$(curl -s https://api.github.com/repos/RXTX4816/cockpit-compose/releases/latest | grep -o 'https://[^"]*\latest.rpm' | head -n1)"

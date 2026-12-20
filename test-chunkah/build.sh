@@ -25,6 +25,7 @@ service_enable=(
 )
 
 service_disable=(
+  'bootc-fetch-apply-updates.service'
 )
 
 systemctl disable "${service_disable[@]}"

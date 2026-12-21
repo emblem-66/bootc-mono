@@ -25,4 +25,4 @@ jobs:
         with:
           push: "true"
           tag: ghcr.io/${{ github.repository_owner }}/bootc-image:latest
-          cache-repo: quay.io/${{ github.repository_owner }}/bootc-image/cache 
+#          cache-repo: quay.io/${{ github.repository_owner }}/bootc-image/cache 

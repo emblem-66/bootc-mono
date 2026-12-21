@@ -17,8 +17,8 @@ jobs:
         uses: redhat-actions/podman-login@main
         with:
           registry: ghcr.io # or any other registry
-          username: ${{ secrets.REGISTRY_USER }}
-          password: ${{ secrets.REGISTRY_PASSWORD }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build, rechunk, and push the image
         uses: jharmison-redhat/action-bootc-build@main

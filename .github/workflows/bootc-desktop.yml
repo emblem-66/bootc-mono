@@ -1,4 +1,4 @@
-name: build desktop
+name: bootc desktop
 
 on:
   workflow_dispatch:

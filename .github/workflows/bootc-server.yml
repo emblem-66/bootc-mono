@@ -1,4 +1,4 @@
-name: server
+name: bootc server
 
 on:
   workflow_dispatch:

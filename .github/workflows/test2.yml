@@ -15,13 +15,13 @@ on:
       base-image:
         type: string
         default: quay.io/fedora/fedora-bootc:latest
-#      chunkah-image:
-#        type: string
-#        default: quay.io/coreos/chunkah:latest
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image-name }}
-
+  BASE: ${{ inputs.base-image }}
+  CONTAINERFILE: ${{ inputs.containerfile }}
+  SPLITTER: ${{ inputs.splitter }}
+  
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,42 +33,11 @@ jobs:
       - name: Action checkout
         uses: actions/checkout@main
 
-#      - name: Checkout workflow repo
-#        uses: actions/checkout@main
-#        with:
-#          repository: ${{ job.workflow_repository }}
-#          ref: ${{ job.workflow_sha }}
-#          path: .workflow-src
-
-#      - name: Stage splitter
-#        env:
-#          SPLITTER: ${{ inputs.splitter }}
-#        run: |
-#          cp ".workflow-src/$SPLITTER" "$RUNNER_TEMP/Containerfile.splitter"
-#          rm -rf .workflow-src   # keep it out of the build context
-
-#      - name: Build and rechunk
+      - name: Build and rechunk
 #        env:
 #          BASE: ${{ inputs.base-image }}
-#          CHUNKAH: ${{ inputs.chunkah-image }}
 #          CONTAINERFILE: ${{ inputs.containerfile }}
-#        run: |
-#          podman pull "$BASE"
-#          {
-#            echo "ARG CHUNKAH=$CHUNKAH"
-#            awk 1 "$CONTAINERFILE" "$RUNNER_TEMP/Containerfile.splitter"
-#          } | podman build \
-#            --skip-unused-stages=false \
-#            -v "$PWD:/run/src" --security-opt=label=disable \
-#            --build-arg CHUNKAH_CONFIG_STR="$(podman inspect "$BASE")" \
-#            -t "$IMAGE" -f - .
-
-      - name: Build and rechunk
-        env:
-          BASE: ${{ inputs.base-image }}
-          CONTAINERFILE: ${{ inputs.containerfile }}
-          SPLITTER: ${{ inputs.splitter }}
-#          CHUNKAH: ${{ inputs.chunkah-image }}
+#          SPLITTER: ${{ inputs.splitter }}
         run: |
           podman pull "$BASE"
           cat "$CONTAINERFILE" "$SPLITTER" | podman build \

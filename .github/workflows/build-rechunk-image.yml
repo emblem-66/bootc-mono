@@ -1,5 +1,4 @@
-name: bootc build - rechunk after
-
+name: bootc build - rechunk image
 on:
   workflow_call:
     inputs:

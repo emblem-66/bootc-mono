@@ -1,0 +1,17 @@
+name: server
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+jobs:
+  my-bootc:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/test2.yml
+    with:
+      image-name: test2
+      #containerfile: server/Containerfile

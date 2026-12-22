@@ -1,4 +1,4 @@
-name: server
+name: test run
 
 on:
   workflow_dispatch:

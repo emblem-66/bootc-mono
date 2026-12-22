@@ -1,15 +1,6 @@
 # bootc-mono
 mono repo for bootc images
 
-[![Test Reusable Workflow](https://github.com/emblem-66/bootc-mono/actions/workflows/reusable-action-test.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/reusable-action-test.yml)
+[![bootc desktop](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-desktop.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-desktop.yml)
 
-[![Cachy Kernel test](https://github.com/emblem-66/bootc-mono/actions/workflows/test-cachykernel.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/test-cachykernel.yml)
-
-[![Build Silverblue](https://github.com/emblem-66/bootc-mono/actions/workflows/silverblue.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/silverblue.yml)
-
-[![Silverblue BASIC](https://github.com/emblem-66/bootc-mono/actions/workflows/silverblue-basic.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/silverblue-basic.yml)
-
-
-
-
-
+[![bootc server](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-server.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-server.yml)

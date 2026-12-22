@@ -1,4 +1,5 @@
 name: reusable action - image rechunk
+
 on:
   workflow_call:
     inputs:

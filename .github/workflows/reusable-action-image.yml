@@ -1,4 +1,4 @@
-name: reusable - bootc build, rechunk image
+name: reusable action - image rechunk
 on:
   workflow_call:
     inputs:

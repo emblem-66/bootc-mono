@@ -15,10 +15,14 @@ chmod 0440 /etc/sudoers.d/90-passwordless-sudo
 dnf install -y tailscale
 systemctl enable tailscaled
 
-# ──────────────────────────────────────────────────────────────────────────────
 # ─── Auto updates ─────────────────────────────────────────────────────────────
 cat /usr/lib/systemd/system/bootc-fetch-apply-updates.service
 sed -i 's|^ExecStart=.*|ExecStart=/usr/bin/bootc update --quiet|' /usr/lib/systemd/system/bootc-fetch-apply-updates.service
 systemctl enable bootc-fetch-apply-updates.timer
+
+# ─── Services ─────────────────────────────────────────────────────────────────
+
+
+
 
 # ──────────────────────────────────────────────────────────────────────────────

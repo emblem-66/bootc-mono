@@ -1,4 +1,4 @@
-name: reusable action - splitter containerfile - test 2
+name: reusable action
 
 on:
   workflow_call:
@@ -34,10 +34,6 @@ jobs:
         uses: actions/checkout@main
 
       - name: Build and rechunk
-#        env:
-#          BASE: ${{ inputs.base-image }}
-#          CONTAINERFILE: ${{ inputs.containerfile }}
-#          SPLITTER: ${{ inputs.splitter }}
         run: |
           podman pull "$BASE"
           cat "$CONTAINERFILE" "$SPLITTER" | podman build \
@@ -55,11 +51,9 @@ jobs:
 
       - name: Push
         run: |
-          podman push \
-            --authfile "$HOME/.docker/config.json" \
+          podman push --authfile "$HOME/.docker/config.json" \
             --compression-format=zstd:chunked --force-compression \
-            --digestfile digest.txt \
-            "$IMAGE"
+            --digestfile digest.txt "$IMAGE"
 
       - name: Cosign
         uses: sigstore/cosign-installer@main

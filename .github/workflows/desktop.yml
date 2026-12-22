@@ -13,5 +13,5 @@ jobs:
       id-token: write
     uses: ./.github/workflows/reusable-action-splitter.yml
     with:
-      image-name: bootc-build-test
+      image-name: desktop
       containerfile: desktop/Containerfile

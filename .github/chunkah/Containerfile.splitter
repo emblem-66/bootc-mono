@@ -1,5 +1,4 @@
-FROM ${CHUNKAH} AS chunkah
-#FROM quay.io/coreos/chunkah:latest AS chunkah
+FROM quay.io/coreos/chunkah:latest AS chunkah
 ARG CHUNKAH_CONFIG_STR
 RUN --mount=from=builder,src=/,target=/chunkah,ro \
     --mount=type=bind,target=/run/src,rw \

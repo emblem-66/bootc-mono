@@ -1,0 +1,17 @@
+name: build with rechunk on build
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * *"
+
+jobs:
+  my-bootc:
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: ./.github/workflows/reusable-action-splitter.yml
+    with:
+      image-name: bootc-build-test
+      containerfile: test-chunkah/Containerfile-splitter

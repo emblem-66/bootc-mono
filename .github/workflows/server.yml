@@ -1,4 +1,4 @@
-name: desktop
+name: server
 
 on:
   workflow_dispatch:

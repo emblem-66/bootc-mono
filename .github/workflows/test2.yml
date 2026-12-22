@@ -15,9 +15,9 @@ on:
       base-image:
         type: string
         default: quay.io/fedora/fedora-bootc:latest
-#      chunkah-image:
-#        type: string
-#        default: quay.io/coreos/chunkah:latest
+      chunkah-image:
+        type: string
+        default: quay.io/coreos/chunkah:latest
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image-name }}
@@ -68,6 +68,7 @@ jobs:
           BASE: ${{ inputs.base-image }}
           CONTAINERFILE: ${{ inputs.containerfile }}
           SPLITTER: ${{ inputs.splitter }}
+          CHUNKAH: ${{ inputs.chunkah-image }}
         run: |
           podman pull "$BASE"
           cat "$CONTAINERFILE" "$SPLITTER" | podman build \
@@ -75,10 +76,6 @@ jobs:
             -v "$PWD:/run/src" --security-opt=label=disable \
             --build-arg CHUNKAH_CONFIG_STR="$(podman inspect "$BASE")" \
             -t "$IMAGE" -f - .
-
-
-
-
 
       - name: Login
         uses: docker/login-action@master

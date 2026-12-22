@@ -1,4 +1,4 @@
-name: chunkah splitter containerfile
+name: reusable - bootc rechunk during build
 
 on:
   workflow_call:

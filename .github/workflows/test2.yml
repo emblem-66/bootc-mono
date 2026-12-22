@@ -1,0 +1,102 @@
+name: reusable action - splitter containerfile - test 2
+
+on:
+  workflow_call:
+    inputs:
+      image-name:
+        required: true
+        type: string
+      containerfile:
+        type: string
+        default: Containerfile
+      splitter:
+        type: string
+        default: .github/chunkah/Containerfile.splitter
+      base-image:
+        type: string
+        default: quay.io/fedora/fedora-bootc:latest
+#      chunkah-image:
+#        type: string
+#        default: quay.io/coreos/chunkah:latest
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image-name }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - name: Action checkout
+        uses: actions/checkout@main
+
+#      - name: Checkout workflow repo
+#        uses: actions/checkout@main
+#        with:
+#          repository: ${{ job.workflow_repository }}
+#          ref: ${{ job.workflow_sha }}
+#          path: .workflow-src
+
+#      - name: Stage splitter
+#        env:
+#          SPLITTER: ${{ inputs.splitter }}
+#        run: |
+#          cp ".workflow-src/$SPLITTER" "$RUNNER_TEMP/Containerfile.splitter"
+#          rm -rf .workflow-src   # keep it out of the build context
+
+#      - name: Build and rechunk
+#        env:
+#          BASE: ${{ inputs.base-image }}
+#          CHUNKAH: ${{ inputs.chunkah-image }}
+#          CONTAINERFILE: ${{ inputs.containerfile }}
+#        run: |
+#          podman pull "$BASE"
+#          {
+#            echo "ARG CHUNKAH=$CHUNKAH"
+#            awk 1 "$CONTAINERFILE" "$RUNNER_TEMP/Containerfile.splitter"
+#          } | podman build \
+#            --skip-unused-stages=false \
+#            -v "$PWD:/run/src" --security-opt=label=disable \
+#            --build-arg CHUNKAH_CONFIG_STR="$(podman inspect "$BASE")" \
+#            -t "$IMAGE" -f - .
+
+      - name: Build and rechunk
+        env:
+          BASE: ${{ inputs.base-image }}
+          CONTAINERFILE: ${{ inputs.containerfile }}
+          SPLITTER: ${{ inputs.splitter }}
+        run: |
+          podman pull "$BASE"
+          cat "$CONTAINERFILE" "$SPLITTER" | podman build \
+            --skip-unused-stages=false \
+            -v "$PWD:/run/src" --security-opt=label=disable \
+            --build-arg CHUNKAH_CONFIG_STR="$(podman inspect "$BASE")" \
+            -t "$IMAGE" -f - .
+
+
+
+
+
+      - name: Login
+        uses: docker/login-action@master
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push
+        run: |
+          podman push \
+            --authfile "$HOME/.docker/config.json" \
+            --compression-format=zstd:chunked --force-compression \
+            --digestfile digest.txt \
+            "$IMAGE"
+
+      - name: Cosign
+        uses: sigstore/cosign-installer@main
+
+      - name: Sign
+        run: cosign sign --yes "$IMAGE@$(cat digest.txt)"

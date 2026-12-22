@@ -21,7 +21,7 @@ jobs:
       - name: Action checkout
         uses: actions/checkout@main
   
-      - name: Build image
+      - name: Build and rechunk
         run: |
           BASE=quay.io/fedora/fedora-bootc:latest
           podman pull "$BASE"

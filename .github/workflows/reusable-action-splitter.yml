@@ -1,4 +1,4 @@
-name: reusable - bootc rechunk during build
+name: reusable action - splitter containerfile
 
 on:
   workflow_call:

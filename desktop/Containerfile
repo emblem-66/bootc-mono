@@ -4,10 +4,11 @@ FROM scratch AS ctx
 
 FROM quay.io/fedora/fedora-bootc:latest as builder
 
-#RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-#    --mount=type=tmpfs,dst=/var \
-#    --mount=type=tmpfs,dst=/tmp \
-#    --mount=type=tmpfs,dst=/run \
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    dnf install -y dnf-plugins-core
 #    /ctx/build.sh
 
 RUN bootc container lint

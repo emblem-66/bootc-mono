@@ -33,6 +33,15 @@ jobs:
       - name: Action checkout
         uses: actions/checkout@main
 
+      - name: Inspect packages
+        run: |
+          podman run --rm -i "$BASE" bash <<'EOF'
+          rpm -qa --qf '%{SIZE} %{NAME}\n' \
+            | LC_ALL=C sort -k2 \
+            | awk '{s+=$1; printf "%8.1f MB  %s\n", $1/1000000, $2}
+                   END {printf "%8.1f MB  TOTAL (%d packages)\n", s/1000000, NR}'
+          EOF
+
       - name: Build and rechunk
         run: |
           podman pull "$BASE"

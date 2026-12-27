@@ -14,6 +14,6 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf remove -y 'nvidia-gpu-firmware' 'sssd*' 'qemu-user-static*'
+    dnf remove -y 'nvidia-gpu-firmware' 'atheros-firmware' 'sssd*' 'qemu-user-static*'
 
 RUN bootc container lint

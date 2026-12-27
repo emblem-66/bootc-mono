@@ -27,6 +27,7 @@ mono repo for bootc images
 <!-- versions:test:start -->
 | Component | Previous (2026-12-27) | Current (2026-12-27) |
 |---|---|---|
+| kernel | 7.3.11-300.fc45 | 7.3.11-300.fc45 |
 | kernel-core | 7.3.11-300.fc45 | 7.3.11-300.fc45 |
 | linux-firmware | 20261124-1.fc45 | 20261124-1.fc45 |
 | systemd | 262.2-1.fc45 | 262.2-1.fc45 |
@@ -35,7 +36,4 @@ mono repo for bootc images
 | selinux-policy | 45.35-1.fc45 | 45.35-1.fc45 |
 | podman | 6.2.1-1.fc45 | 6.2.1-1.fc45 |
 | toolbox | 0.4-1.fc45 | 0.4-1.fc45 |
-| NetworkManager | 1.58.1-4.fc45 | 1.58.1-4.fc45 |
-| openssh-server | 10.6p1-1.fc45 | 10.6p1-1.fc45 |
-| btrfs-progs | 7.1-1.fc45 | 7.1-1.fc45 |
 <!-- versions:test:end -->

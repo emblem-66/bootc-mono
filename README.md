@@ -1,34 +1,28 @@
 # bootc-mono
 mono repo for bootc images
 
-[![bootc desktop](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-desktop.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-desktop.yml)
-
-[![bootc server](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-server.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-server.yml)
-
-
-
-# test
-
-<!-- versions:test:start -->
-| Component | Previous (2026-12-27) | Current (2026-12-27) |
-|---|---|---|
-| kernel-core | 7.3.11-300.fc45 | 7.3.11-300.fc45 |
-| linux-firmware | 20261124-1.fc45 | 20261124-1.fc45 |
-| systemd | 262.2-1.fc45 | 262.2-1.fc45 |
-| bootc | 1.17.1-1.fc45 | 1.17.1-1.fc45 |
-| rpm-ostree | 2026.3-2.fc45 | 2026.3-2.fc45 |
-| selinux-policy | 45.35-1.fc45 | 45.35-1.fc45 |
-| podman | 6.2.1-1.fc45 | 6.2.1-1.fc45 |
-| toolbox | 0.4-1.fc45 | 0.4-1.fc45 |
-| NetworkManager | 1.58.1-4.fc45 | 1.58.1-4.fc45 |
-| openssh-server | 10.6p1-1.fc45 | 10.6p1-1.fc45 |
-| btrfs-progs | 7.1-1.fc45 | 7.1-1.fc45 |
-<!-- versions:test:end -->
 
 ## Desktop
+
+[![bootc desktop](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-desktop.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-desktop.yml)
+
+# Release versions
 <!-- versions:desktop:start -->
 <!-- versions:desktop:end -->
 
+
 ## Server
+
+[![bootc server](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-server.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-server.yml)
+
+# Release versions
 <!-- versions:server:start -->
 <!-- versions:server:end -->
+
+
+
+## test - to be deleted
+
+# Release versions
+<!-- versions:test:start -->
+<!-- versions:test:end -->

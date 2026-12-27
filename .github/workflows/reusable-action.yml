@@ -15,16 +15,16 @@ on:
       base-image:
         type: string
         default: quay.io/fedora/fedora-bootc:latest
-      readme:
-        type: string
-        default: README.md
+#      readme:
+#        type: string
+#        default: README.md
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image-name }}
   BASE: ${{ inputs.base-image }}
   CONTAINERFILE: ${{ inputs.containerfile }}
   SPLITTER: ${{ inputs.splitter }}
-  README: ${{ inputs.readme }}
+#  README: ${{ inputs.readme }}
   NAME: ${{ inputs.image-name }}
 
 jobs:
@@ -75,18 +75,18 @@ jobs:
             --label image.built="$(date -u +%F)" \
             -t "$IMAGE" -f - .
 
-      - name: Versions old
-        run: |
-          podman run --rm -i "$IMAGE" bash > "$RUNNER_TEMP/versions.md" <<'EOF'
-          echo '| Component | Version |'
-          echo '|---|---|'
-          for p in kernel-core mesa-dri-drivers gnome-shell plasma-workspace cosmic-comp niri hyprland sway; do
-            if v=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$p"); then
-              echo "| $p | $(echo "$v" | paste -sd ' ') |"
-            fi
-          done
-          EOF
-          { echo '### Versions'; cat "$RUNNER_TEMP/versions.md"; } >> "$GITHUB_STEP_SUMMARY"
+#      - name: Versions old
+#        run: |
+#          podman run --rm -i "$IMAGE" bash > "$RUNNER_TEMP/versions.md" <<'EOF'
+#          echo '| Component | Version |'
+#          echo '|---|---|'
+#          for p in kernel-core mesa-dri-drivers gnome-shell plasma-workspace cosmic-comp niri hyprland sway; do
+#            if v=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$p"); then
+#              echo "| $p | $(echo "$v" | paste -sd ' ') |"
+#            fi
+#          done
+#          EOF
+#          { echo '### Versions'; cat "$RUNNER_TEMP/versions.md"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Versions
         run: |
@@ -166,40 +166,67 @@ jobs:
       - name: Sign
         run: cosign sign --yes "$IMAGE@$(cat digest.txt)"
 
-      - name: Update README old
-        if: github.ref_name == 'main'
-        run: |
-          awk -v f="$RUNNER_TEMP/versions.md" '
-            /<!-- versions:start -->/ { print; while ((getline l < f) > 0) print l; skip=1 }
-            /<!-- versions:end -->/ { skip=0 }
-            !skip' README.md > "$RUNNER_TEMP/README.md"
-          cp "$RUNNER_TEMP/README.md" README.md
-          git diff --quiet README.md && exit 0
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'docs: update image versions' README.md
-          git pull --rebase && git push
+#      - name: Update README old old
+#        if: github.ref_name == 'main'
+#        run: |
+#          awk -v f="$RUNNER_TEMP/versions.md" '
+#            /<!-- versions:start -->/ { print; while ((getline l < f) > 0) print l; skip=1 }
+#            /<!-- versions:end -->/ { skip=0 }
+#            !skip' README.md > "$RUNNER_TEMP/README.md"
+#          cp "$RUNNER_TEMP/README.md" README.md
+#          git diff --quiet README.md && exit 0
+#          git config user.name 'github-actions[bot]'
+#          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+#          git commit -m 'docs: update image versions' README.md
+#          git pull --rebase && git push
+
+#      - name: Update README old
+#        if: github.ref_name == 'main'
+#        env:
+#          README: ${{ inputs.readme }}
+#          NAME: ${{ inputs.image-name }}
+#        run: |
+#          git config user.name 'github-actions[bot]'
+#          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+#          for attempt in 1 2 3; do
+#            git fetch origin main
+#            git reset --hard origin/main
+#            awk -v f="$RUNNER_TEMP/versions.md" \
+#                -v start="<!-- versions:$NAME:start -->" \
+#                -v end="<!-- versions:$NAME:end -->" '
+#              index($0, start) { print; while ((getline l < f) > 0) print l; skip=1 }
+#              index($0, end) { skip=0 }
+#              !skip' "$README" > "$RUNNER_TEMP/readme"
+#            cp "$RUNNER_TEMP/readme" "$README"
+#            git diff --quiet "$README" && exit 0
+#            git commit -m "docs: update $NAME versions" "$README"
+#            git push origin HEAD:main && exit 0
+#          done
+#          exit 1
+
 
       - name: Update README
         if: github.ref_name == 'main'
 #        env:
-#          README: ${{ inputs.readme }}
 #          NAME: ${{ inputs.image-name }}
         run: |
+          start="<!-- versions:$NAME:start -->"
+          end="<!-- versions:$NAME:end -->"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           for attempt in 1 2 3; do
             git fetch origin main
             git reset --hard origin/main
-            awk -v f="$RUNNER_TEMP/versions.md" \
-                -v start="<!-- versions:$NAME:start -->" \
-                -v end="<!-- versions:$NAME:end -->" '
-              index($0, start) { print; while ((getline l < f) > 0) print l; skip=1 }
-              index($0, end) { skip=0 }
-              !skip' "$README" > "$RUNNER_TEMP/readme"
-            cp "$RUNNER_TEMP/readme" "$README"
-            git diff --quiet "$README" && exit 0
-            git commit -m "docs: update $NAME versions" "$README"
+            for doc in $(git grep -lF -e "$start" -- '*.md'); do
+              grep -qF "$end" "$doc" || { echo "::warning::$doc has no end marker"; continue; }
+              awk -v f="$RUNNER_TEMP/versions.md" -v start="$start" -v end="$end" '
+                index($0, start) { print; while ((getline l < f) > 0) print l; close(f); skip=1 }
+                index($0, end) { skip=0 }
+                !skip' "$doc" > "$RUNNER_TEMP/doc"
+              cp "$RUNNER_TEMP/doc" "$doc"
+            done
+            git diff --quiet && exit 0
+            git commit -am "docs: update $NAME versions"
             git push origin HEAD:main && exit 0
           done
           exit 1

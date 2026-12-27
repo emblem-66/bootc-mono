@@ -85,6 +85,7 @@ jobs:
       - name: Versions
         run: |
           test -f "$VERSIONS"
+          pkgs=$(sed 's/#.*//' "$VERSIONS")
           ver() {
             if out=$(podman run --rm "$1" rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$2"); then
               echo "$out" | paste -sd ' '
@@ -96,18 +97,8 @@ jobs:
           {
             echo "| Component | Previous (${built:-unknown date}) | Current ($(date -u +%F)) |"
             echo '|---|---|---|'
-            #for p in kernel-core mesa-dri-drivers bootc systemd pipewire flatpak docker podman distrobox gnome-shell plasma-workspace cosmic-comp niri hyprland sway; do
-            #for p in \
-            #  kernel-core kernel-cachyos-core kernel-cachyos-lto-core linux-firmware \
-            #  systemd bootc rpm-ostree selinux-policy \
-            #  mesa-dri-drivers pipewire wireplumber \
-            #  gnome-shell plasma-workspace cosmic-comp niri umbriel hyprland sway noctalia \
-            #  flatpak podman distrobox toolbox docker-ce moby-engine containerd.io \
-            #  NetworkManager firewalld tailscale openssh-server \
-            #  btrfs-progs smartmontools \
-            #  scx-scheds ananicy-cpp
-            #do
-            for p in $(sed 's/#.*//' $"VERSIONS"); do
+            #for p in $(sed 's/#.*//' "$VERSIONS"); do
+            for p in $pkgs; do
               old=$(ver localhost/previous "$p")
               new=$(ver "$IMAGE" "$p")
               [ "$old$new" = '--' ] && continue

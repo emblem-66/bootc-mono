@@ -1,3 +1,16 @@
 FROM scratch AS ctx
 FROM quay.io/fedora/fedora-bootc:latest AS builder
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    dnf install -y 'dnf-plugins-core'
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    dnf remove -y 'nvidia-gpu-firmware' 'sssd*' 'qemu-user-static*'
+
 RUN bootc container lint

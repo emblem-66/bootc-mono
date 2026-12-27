@@ -3,6 +3,9 @@ name: reusable action
 on:
   workflow_call:
     inputs:
+      base-image:
+        type: string
+        default: quay.io/fedora/fedora-bootc:latest
       image-name:
         required: true
         type: string
@@ -12,9 +15,9 @@ on:
       splitter:
         type: string
         default: .github/chunkah/Containerfile.splitter
-      base-image:
+      versions:
         type: string
-        default: quay.io/fedora/fedora-bootc:latest
+        default: .github/version-report.txt
 
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/${{ inputs.image-name }}
@@ -22,6 +25,7 @@ env:
   CONTAINERFILE: ${{ inputs.containerfile }}
   SPLITTER: ${{ inputs.splitter }}
   NAME: ${{ inputs.image-name }}
+  VERSIONS: ${{ inputs.versions }}
 
 jobs:
   build:
@@ -34,6 +38,12 @@ jobs:
       - name: Action checkout
         uses: actions/checkout@main
 
+      - name: Check required files
+        run: |
+          test -f "$CONTAINERFILE"
+          test -f "$SPLITTER"
+          test -f "$VERSIONS"
+      
       - name: Login
         uses: docker/login-action@master
         with:
@@ -62,6 +72,8 @@ jobs:
 
       - name: Build and rechunk
         run: |
+          test -f "$CONTAINERFILE"
+          test -f "$SPLITTER"
           podman pull "$BASE"
           cat "$CONTAINERFILE" "$SPLITTER" | podman build \
             --skip-unused-stages=false \
@@ -72,7 +84,7 @@ jobs:
 
       - name: Versions
         run: |
-          #test -f .github/packages.txt
+          test -f "$VERSIONS"
           ver() {
             if out=$(podman run --rm "$1" rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$2"); then
               echo "$out" | paste -sd ' '
@@ -95,7 +107,7 @@ jobs:
             #  btrfs-progs smartmontools \
             #  scx-scheds ananicy-cpp
             #do
-            for p in $(sed 's/#.*//' .github/packages.txt); do
+            for p in $(sed 's/#.*//' $"VERSIONS"); do
               old=$(ver localhost/previous "$p")
               new=$(ver "$IMAGE" "$p")
               [ "$old$new" = '--' ] && continue

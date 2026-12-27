@@ -1,5 +1,5 @@
 # kernel
-kernel-core kernel-cachyos-core kernel-cachyos-lto-core linux-firmware
+kernel kernel-core kernel-cachyos kernel-cachyos-core kernel-cachyos-lto kernel-cachyos-lto-core linux-firmware
 
 # base
 systemd bootc rpm-ostree selinux-policy
@@ -12,7 +12,7 @@ gnome-shell plasma-workspace cosmic-comp niri umbriel hyprland sway noctalia
 flatpak podman distrobox toolbox docker-ce moby-engine containerd.io
 
 # network
-NetworkManager firewalld tailscale openssh-server
+firewalld tailscale
 
 # storage, scheduling
-btrfs-progs smartmontools scx-scheds ananicy-cpp
+# btrfs-progs smartmontools scx-scheds ananicy-cpp

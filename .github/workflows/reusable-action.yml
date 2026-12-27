@@ -72,9 +72,10 @@ jobs:
             --skip-unused-stages=false \
             -v "$PWD:/run/src" --security-opt=label=disable \
             --build-arg CHUNKAH_CONFIG_STR="$(podman inspect "$BASE")" \
+            --label image.built="$(date -u +%F)" \
             -t "$IMAGE" -f - .
 
-      - name: Versions
+      - name: Versions old
         run: |
           podman run --rm -i "$IMAGE" bash > "$RUNNER_TEMP/versions.md" <<'EOF'
           echo '| Component | Version |'
@@ -87,6 +88,29 @@ jobs:
           EOF
           { echo '### Versions'; cat "$RUNNER_TEMP/versions.md"; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Versions
+        run: |
+          ver() {
+            if out=$(podman run --rm "$1" rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$2"); then
+              echo "$out" | paste -sd ' '
+            else
+              echo '-'
+            fi
+          }
+          built=$(podman image inspect --format '{{index .Labels "image.built"}}' localhost/previous)
+          {
+            echo "| Component | Previous (${built:-unknown date}) | Current ($(date -u +%F)) |"
+            echo '|---|---|---|'
+            for p in kernel-core mesa-dri-drivers gnome-shell plasma-workspace cosmic-comp niri hyprland sway; do
+              old=$(ver localhost/previous "$p")
+              new=$(ver "$IMAGE" "$p")
+              [ "$old$new" = '--' ] && continue
+              [ "$old" != "$new" ] && new="**$new**"
+              echo "| $p | $old | $new |"
+            done
+          } > "$RUNNER_TEMP/versions.md"
+          { echo '### Versions'; cat "$RUNNER_TEMP/versions.md"; } >> "$GITHUB_STEP_SUMMARY"
+          
       - name: Changes since previous build
         run: |
           list() { podman run --rm "$1" rpm -qa --qf '%{NAME} %{EVR} %{SIZE}\n' | grep -v '^gpg-pubkey ' | LC_ALL=C sort -V; }

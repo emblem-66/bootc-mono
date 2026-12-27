@@ -1,0 +1,18 @@
+# kernel
+kernel-core kernel-cachyos-core kernel-cachyos-lto-core linux-firmware
+
+# base
+systemd bootc rpm-ostree selinux-policy
+
+# graphics, audio, desktop
+mesa-dri-drivers pipewire wireplumber
+gnome-shell plasma-workspace cosmic-comp niri umbriel hyprland sway noctalia
+
+# containers
+flatpak podman distrobox toolbox docker-ce moby-engine containerd.io
+
+# network
+NetworkManager firewalld tailscale openssh-server
+
+# storage, scheduling
+btrfs-progs smartmontools scx-scheds ananicy-cpp

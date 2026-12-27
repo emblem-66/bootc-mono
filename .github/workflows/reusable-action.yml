@@ -155,6 +155,11 @@ jobs:
             --compression-format=zstd:chunked --force-compression \
             --digestfile digest.txt "$IMAGE"
 
+      - name: Add date tag
+        run: |
+          skopeo copy --preserve-digests --authfile "$HOME/.docker/config.json" \
+            "docker://$IMAGE:latest" "docker://$IMAGE:$(date -u +%y%m%d)"
+      
       - name: Cosign
         uses: sigstore/cosign-installer@main
 

@@ -6,7 +6,7 @@ mono repo for bootc images
 
 [![bootc desktop](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-desktop.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-desktop.yml)
 
-# Release versions
+### Release versions
 <!-- versions:desktop:start -->
 <!-- versions:desktop:end -->
 
@@ -15,7 +15,7 @@ mono repo for bootc images
 
 [![bootc server](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-server.yml/badge.svg)](https://github.com/emblem-66/bootc-mono/actions/workflows/bootc-server.yml)
 
-# Release versions
+### Release versions
 <!-- versions:server:start -->
 <!-- versions:server:end -->
 
@@ -23,6 +23,6 @@ mono repo for bootc images
 
 ## test - to be deleted
 
-# Release versions
+### Release versions
 <!-- versions:test:start -->
 <!-- versions:test:end -->

@@ -3,8 +3,10 @@ name: workflow-test
 on:
   workflow_dispatch:
   push:
-#  schedule:
-#    - cron: "0 0 * * *"
+    paths:
+      - '.github/**'
+      - '!.github/**/*.md'   # ignore docs
+      - 'Containerfile'
 
 jobs:
   my-bootc:

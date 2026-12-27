@@ -7,9 +7,18 @@ mono repo for bootc images
 
 
 
-
+# test
 <!-- versions:start -->
 | Component | Version |
 |---|---|
 | kernel-core | 7.3.11-300.fc45 |
 <!-- versions:end -->
+
+
+## Desktop
+<!-- versions:my-desktop:start -->
+<!-- versions:my-desktop:end -->
+
+## Server
+<!-- versions:my-server:start -->
+<!-- versions:my-server:end -->

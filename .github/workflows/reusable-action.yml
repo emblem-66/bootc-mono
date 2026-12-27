@@ -33,6 +33,13 @@ jobs:
       - name: Action checkout
         uses: actions/checkout@main
 
+      - name: Login
+        uses: docker/login-action@master
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Inspect packages
         run: |
           podman run --rm -i "$BASE" bash <<'EOF'
@@ -41,6 +48,16 @@ jobs:
             | awk '{s+=$1; printf "%8.1f MB  %s\n", $1/1000000, $2}
                    END {printf "%8.1f MB  TOTAL (%d packages)\n", s/1000000, NR}'
           EOF
+
+      - name: Save previous build
+        run: |
+          if podman pull --authfile "$HOME/.docker/config.json" "$IMAGE:latest"; then
+            podman tag "$IMAGE:latest" localhost/previous
+          else
+            echo "::warning::No previous image pulled, comparing against base"
+            podman pull "$BASE"
+            podman tag "$BASE" localhost/previous
+          fi
 
       - name: Build and rechunk
         run: |
@@ -51,6 +68,39 @@ jobs:
             --build-arg CHUNKAH_CONFIG_STR="$(podman inspect "$BASE")" \
             -t "$IMAGE" -f - .
 
+      - name: Versions
+        run: |
+          podman run --rm -i "$IMAGE" bash > "$RUNNER_TEMP/versions.md" <<'EOF'
+          echo '| Component | Version |'
+          echo '|---|---|'
+          for p in kernel-core mesa-dri-drivers gnome-shell plasma-workspace cosmic-comp niri hyprland sway; do
+            if v=$(rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$p"); then
+              echo "| $p | $(echo "$v" | paste -sd ' ') |"
+            fi
+          done
+          EOF
+          { echo '### Versions'; cat "$RUNNER_TEMP/versions.md"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Changes since previous build
+        run: |
+          list() { podman run --rm "$1" rpm -qa --qf '%{NAME} %{EVR} %{SIZE}\n' | grep -v '^gpg-pubkey ' | LC_ALL=C sort -V; }
+          list localhost/previous > old.txt
+          list "$IMAGE" > new.txt
+          {
+            echo '### Changes since previous build'
+            echo '```'
+            awk '
+              FILENAME=="old.txt" { if (!seen[FILENAME,$1,$2]++) a[$1] = a[$1] (a[$1]?",":"") $2; next }
+              { if (!seen[FILENAME,$1,$2]++) b[$1] = b[$1] (b[$1]?",":"") $2 }
+              END {
+                for (p in b) if (!(p in a)) print "+", p, b[p]; else if (a[p] != b[p]) print "~", p, a[p], "->", b[p]
+                for (p in a) if (!(p in b)) print "-", p, a[p]
+              }' old.txt new.txt | LC_ALL=C sort
+            awk '{s[FILENAME]+=$3} END {printf "Net: %+.1f MB\n", (s["new.txt"]-s["old.txt"])/1e6}' old.txt new.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      
       - name: Package report
         run: |
           list() { podman run --rm "$1" rpm -qa --qf '%{NAME} %{SIZE}\n'; }
@@ -68,13 +118,6 @@ jobs:
                  END {printf "Net: %+.1f MB\n", (s["new.txt"]-s["base.txt"])/1e6}' base.txt new.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Login
-        uses: docker/login-action@master
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Push
         run: |

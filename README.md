@@ -15,10 +15,13 @@ mono repo for bootc images
 <!-- versions:end -->
 
 
+<!-- versions:test:start -->
+<!-- versions:test:end -->
+
 ## Desktop
-<!-- versions:my-desktop:start -->
-<!-- versions:my-desktop:end -->
+<!-- versions:desktop:start -->
+<!-- versions:desktop:end -->
 
 ## Server
-<!-- versions:my-server:start -->
-<!-- versions:my-server:end -->
+<!-- versions:server:start -->
+<!-- versions:server:end -->

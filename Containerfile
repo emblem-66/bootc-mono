@@ -7,13 +7,12 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf autoremove
+    rpm -qa --requires | grep -E 'python3|/usr/bin/python'
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    rpm -qa --requires | grep -E 'python3|/usr/bin/python' && \
     dnf remove python3
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \

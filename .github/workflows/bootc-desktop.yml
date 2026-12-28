@@ -8,7 +8,7 @@ on:
 jobs:
   my-bootc:
     permissions:
-      contents: read
+      contents: write
       packages: write
       id-token: write
     uses: ./.github/workflows/reusable-action.yml

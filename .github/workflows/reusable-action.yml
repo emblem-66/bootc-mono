@@ -192,6 +192,8 @@ jobs:
               | ($all | map(select(.digest as $d | $have | index($d) | not))) as $new
               | "Compressed: \($all | mb) MB in \($all | length) layers",
                 "New since previous: \($new | mb) MB in \($new | length) layers"'
+            echo
+            echo "Uncompressed: $(podman image inspect --format '{{.Size}}' "$IMAGE" | awk '{printf "%.0f", $1/1e6}') MB"
           } >> "$GITHUB_STEP_SUMMARY"
  
       - name: Add date tag

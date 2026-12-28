@@ -57,11 +57,23 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     qcom-wwan-firmware
 
 # desktop layer
-RUN dnf -y remove intel-gpu-firmware
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    dnf -y remove intel-gpu-firmware
 
 # NAS layer
-RUN dnf -y remove amd-gpu-firmware amd-ucode-firmware realtek-firmware
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    dnf -y remove amd-gpu-firmware amd-ucode-firmware realtek-firmware
 
-RUN rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
 
 RUN bootc container lint

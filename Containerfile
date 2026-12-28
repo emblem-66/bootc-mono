@@ -8,7 +8,14 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf install -y 'dnf-plugins-core'
+    dnf remove python3
+
+
+#RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+#    --mount=type=tmpfs,dst=/var \
+#    --mount=type=tmpfs,dst=/tmp \
+#    --mount=type=tmpfs,dst=/run \
+#    dnf install -y 'dnf-plugins-core'
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
@@ -16,6 +23,5 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/run \
     dnf remove -y 'nvidia-gpu-firmware' 'atheros-firmware' 'mt7xxx-firmware' 'sssd*' 'qemu-user-static*'
 
-RUN dnf remove python3
 
 RUN bootc container lint

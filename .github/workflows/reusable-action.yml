@@ -174,6 +174,8 @@ jobs:
 
       - name: Push
         run: |
+          skopeo inspect --raw --authfile "$HOME/.docker/config.json" \
+            "docker://$IMAGE:latest" > old-manifest.json || true
           podman push --authfile "$HOME/.docker/config.json" \
             --compression-format=zstd:chunked --force-compression \
             --digestfile digest.txt "$IMAGE"

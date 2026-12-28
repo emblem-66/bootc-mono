@@ -1,7 +1,7 @@
 FROM scratch AS ctx
 FROM quay.io/fedora/fedora-bootc:latest AS builder
 
-RUN printf '[main]\ninstall_weak_deps=False\ntsflags=nodocs\n' > /etc/dnf/dnf.conf && \
+RUN printf '[main]\nassumeyes=True\ninstall_weak_deps=False\ntsflags=nodocs\n' > /etc/dnf/dnf.conf && \
     rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \

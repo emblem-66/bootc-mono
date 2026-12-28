@@ -3,11 +3,11 @@ FROM quay.io/fedora/fedora-bootc:latest AS builder
 
 RUN printf '[main]\nassumeyes=True\ninstall_weak_deps=False\ntsflags=nodocs\n' > /etc/dnf/dnf.conf
 
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=tmpfs,dst=/var \
-    --mount=type=tmpfs,dst=/tmp \
-    --mount=type=tmpfs,dst=/run \
-    rpm -qa --requires | grep -E 'python3|/usr/bin/python'
+#RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+#    --mount=type=tmpfs,dst=/var \
+#    --mount=type=tmpfs,dst=/tmp \
+#    --mount=type=tmpfs,dst=/run \
+#    rpm -qa --requires | grep -E 'python3|/usr/bin/python'
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
@@ -32,12 +32,6 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
     dnf remove -y 'sssd*' 'qemu-user-static*'
-
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=tmpfs,dst=/var \
-    --mount=type=tmpfs,dst=/tmp \
-    --mount=type=tmpfs,dst=/run \
-    dnf install python3
 
 # shared base
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \

@@ -78,15 +78,15 @@ jobs:
             echo '</details>'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Save previous build
-        run: |
-          if podman pull --authfile "$HOME/.docker/config.json" "$IMAGE:latest"; then
-            podman tag "$IMAGE:latest" localhost/previous
-          else
-            echo "::warning::No previous image pulled, comparing against base"
-            podman pull "$BASE"
-            podman tag "$BASE" localhost/previous
-          fi
+#      - name: Save previous build
+#        run: |
+#          if podman pull --authfile "$HOME/.docker/config.json" "$IMAGE:latest"; then
+#            podman tag "$IMAGE:latest" localhost/previous
+#          else
+#            echo "::warning::No previous image pulled, comparing against base"
+#            podman pull "$BASE"
+#            podman tag "$BASE" localhost/previous
+#          fi
 
       - name: Build and rechunk
         run: |
@@ -99,19 +99,29 @@ jobs:
             --build-arg CHUNKAH_CONFIG_STR="$(podman inspect "$BASE")" \
             --label image.built="$(date -u +%F)" \
             -t "$IMAGE" -f - .
-          {
-            echo '### Image'
-            echo '| | Size (uncompressed) | Layers |'
-            echo '|---|---|---|'
-            for ref in localhost/previous "$IMAGE"; do
-              podman image inspect "$ref" | jq -r --arg n "$ref" \
-                '.[0] | "| \($n) | \(.Size / 1e6 | round) MB | \(.RootFS.Layers | length) |"'
-            done
-          } >> "$GITHUB_STEP_SUMMARY"
+#          {
+#            echo '### Image'
+#            echo '| | Size (uncompressed) | Layers |'
+#            echo '|---|---|---|'
+#            for ref in localhost/previous "$IMAGE"; do
+#              podman image inspect "$ref" | jq -r --arg n "$ref" \
+#                '.[0] | "| \($n) | \(.Size / 1e6 | round) MB | \(.RootFS.Layers | length) |"'
+#            done
+#          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Versions
         run: |
           test -f "$VERSIONS"
+          
+          auth="$HOME/.docker/config.json"
+          if digest=$(skopeo inspect --authfile "$auth" --format '{{.Digest}}' "docker://$IMAGE:latest") &&
+             podman pull --authfile "$auth" "$IMAGE@$digest"; then
+            podman tag "$IMAGE@$digest" localhost/previous
+          else
+            echo "::warning::No previous image pulled, comparing against base"
+            podman tag "$BASE" localhost/previous
+          fi
+          
           pkgs=$(sed 's/#.*//' "$VERSIONS")
           ver() {
             if out=$(podman run --rm "$1" rpm -q --qf '%{VERSION}-%{RELEASE}\n' "$2"); then

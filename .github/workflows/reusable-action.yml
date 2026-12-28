@@ -51,7 +51,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Inspect packages
+      - name: Inspect packages old
         run: |
           podman run --rm -i "$BASE" bash <<'EOF'
           rpm -qa --qf '%{SIZE} %{NAME}\n' \
@@ -59,6 +59,24 @@ jobs:
             | awk '{s+=$1; printf "%8.1f MB  %s\n", $1/1000000, $2}
                    END {printf "%8.1f MB  TOTAL (%d packages)\n", s/1000000, NR}'
           EOF
+
+      - name: Inspect packages
+        run: |
+          podman run --rm -i "$BASE" bash > base-packages.txt <<'EOF'
+          rpm -qa --qf '%{SIZE} %{NAME}\n' \
+            | LC_ALL=C sort -k2 \
+            | awk '{s+=$1; printf "%8.1f MB  %s\n", $1/1000000, $2}
+                   END {printf "%8.1f MB  TOTAL (%d packages)\n", s/1000000, NR}'
+          EOF
+          cat base-packages.txt
+          {
+            echo '<details><summary>Base image packages</summary>'
+            echo
+            echo '```'
+            cat base-packages.txt
+            echo '```'
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save previous build
         run: |
@@ -81,6 +99,15 @@ jobs:
             --build-arg CHUNKAH_CONFIG_STR="$(podman inspect "$BASE")" \
             --label image.built="$(date -u +%F)" \
             -t "$IMAGE" -f - .
+          {
+            echo '### Image'
+            echo '| | Size (uncompressed) | Layers |'
+            echo '|---|---|---|'
+            for ref in localhost/previous "$IMAGE"; do
+              podman image inspect "$ref" | jq -r --arg n "$ref" \
+                '.[0] | "| \($n) | \(.Size / 1e6 | round) MB | \(.RootFS.Layers | length) |"'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Versions
         run: |
@@ -107,7 +134,7 @@ jobs:
             done
           } > "$RUNNER_TEMP/versions.md"
           { echo '### Versions'; cat "$RUNNER_TEMP/versions.md"; } >> "$GITHUB_STEP_SUMMARY"
-          
+
       - name: Changes since previous build
         run: |
           list() { podman run --rm "$1" rpm -qa --qf '%{NAME} %{EVR} %{SIZE}\n' | grep -v '^gpg-pubkey ' | LC_ALL=C sort -V; }
@@ -127,7 +154,6 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      
       - name: Package report
         run: |
           list() { podman run --rm "$1" rpm -qa --qf '%{NAME} %{SIZE}\n'; }
@@ -151,17 +177,68 @@ jobs:
           podman push --authfile "$HOME/.docker/config.json" \
             --compression-format=zstd:chunked --force-compression \
             --digestfile digest.txt "$IMAGE"
-
+          skopeo inspect --raw --authfile "$HOME/.docker/config.json" \
+            "docker://$IMAGE@$(cat digest.txt)" > new-manifest.json
+          {
+            echo '### Push'
+            echo "Digest: \`$(cat digest.txt)\`"
+            echo
+            jq -rn --slurpfile o old-manifest.json --slurpfile n new-manifest.json '
+              def mb: map(.size) | add // 0 | . / 1e6 | round;
+              ($o[0].layers // [] | map(.digest)) as $have
+              | $n[0].layers as $all
+              | ($all | map(select(.digest as $d | $have | index($d) | not))) as $new
+              | "Compressed: \($all | mb) MB in \($all | length) layers",
+                "New since previous: \($new | mb) MB in \($new | length) layers"'
+          } >> "$GITHUB_STEP_SUMMARY"
+ 
       - name: Add date tag
         run: |
           skopeo copy --preserve-digests --authfile "$HOME/.docker/config.json" \
             "docker://$IMAGE:latest" "docker://$IMAGE:$(date -u +%y%m%d)"
-      
+          printf 'Tags: `latest`, `%s`\n' "$(date -u +%y%m%d)" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Cosign
         uses: sigstore/cosign-installer@main
 
+#      - name: Sign
+#        run: cosign sign --yes "$IMAGE@$(cat digest.txt)"
       - name: Sign
-        run: cosign sign --yes "$IMAGE@$(cat digest.txt)"
+        run: |
+          ref="$IMAGE@$(cat digest.txt)"
+          cosign sign --yes "$ref"
+          {
+            echo '### Verify signature'
+            echo '```bash'
+            echo "cosign verify $ref \\"
+            echo "  --certificate-oidc-issuer https://token.actions.githubusercontent.com \\"
+            echo "  --certificate-identity-regexp '^https://github.com/$GITHUB_REPOSITORY_OWNER/'"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+#      - name: Update README
+#        if: github.ref_name == 'main'
+#        run: |
+#          start="<!-- versions:$NAME:start -->"
+#          end="<!-- versions:$NAME:end -->"
+#          git config user.name 'github-actions[bot]'
+#          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+#          for attempt in 1 2 3; do
+#            git fetch origin main
+#            git reset --hard origin/main
+#            for doc in $(git grep -lF -e "$start" -- '*.md'); do
+#              grep -qF "$end" "$doc" || { echo "::warning::$doc has no end marker"; continue; }
+#              awk -v f="$RUNNER_TEMP/versions.md" -v start="$start" -v end="$end" '
+#                index($0, start) { print; while ((getline l < f) > 0) print l; close(f); skip=1 }
+#                index($0, end) { skip=0 }
+#                !skip' "$doc" > "$RUNNER_TEMP/doc"
+#              cp "$RUNNER_TEMP/doc" "$doc"
+#            done
+#            git diff --quiet && exit 0
+#            git commit -am "docs: update $NAME versions"
+#            git push origin HEAD:main && exit 0
+#          done
+#          exit 1
 
       - name: Update README
         if: github.ref_name == 'main'
@@ -181,8 +258,9 @@ jobs:
                 !skip' "$doc" > "$RUNNER_TEMP/doc"
               cp "$RUNNER_TEMP/doc" "$doc"
             done
-            git diff --quiet && exit 0
+            git diff --quiet && { echo 'README: no changes' >> "$GITHUB_STEP_SUMMARY"; exit 0; }
             git commit -am "docs: update $NAME versions"
-            git push origin HEAD:main && exit 0
+            git push origin HEAD:main && { echo "README: updated in $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
           done
+          echo 'README: push failed after 3 attempts' >> "$GITHUB_STEP_SUMMARY"
           exit 1

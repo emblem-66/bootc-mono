@@ -160,6 +160,7 @@ jobs:
                 for (p in b) if (!(p in a)) print "+", p, b[p]; else if (a[p] != b[p]) print "~", p, a[p], "->", b[p]
                 for (p in a) if (!(p in b)) print "-", p, a[p]
               }' old.txt new.txt | LC_ALL=C sort
+            cmp -s <(cut -d' ' -f1,2 old.txt) <(cut -d' ' -f1,2 new.txt) && echo 'No package changes'
             awk '{s[FILENAME]+=$3} END {printf "Net: %+.1f MB\n", (s["new.txt"]-s["old.txt"])/1e6}' old.txt new.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

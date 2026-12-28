@@ -7,7 +7,13 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    rpm -qa --requires | grep -E 'python3|/usr/bin/python' \
+    dnf autoremove
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=tmpfs,dst=/var \
+    --mount=type=tmpfs,dst=/tmp \
+    --mount=type=tmpfs,dst=/run \
+    rpm -qa --requires | grep -E 'python3|/usr/bin/python' && \
     dnf remove python3
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
@@ -21,9 +27,16 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf -y remove nvidia-gpu-firmware atheros-firmware mt7xxx-firmware \
-    brcmfmac-firmware tiwilink-firmware intel-audio-firmware \
-    cirrus-audio-firmware nxpwireless-firmware intel-npu-firmware \
+    dnf -y remove \
+    nvidia-gpu-firmware \
+    atheros-firmware \
+    mt7xxx-firmware \
+    brcmfmac-firmware \
+    tiwilink-firmware \
+    intel-audio-firmware \
+    cirrus-audio-firmware \
+    nxpwireless-firmware \
+    intel-npu-firmware \
     qcom-wwan-firmware
 
 # desktop layer

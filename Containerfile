@@ -54,6 +54,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
+    du -sch /usr/share/doc /usr/share/man /usr/share/info && \
     rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
 
 RUN bootc container lint

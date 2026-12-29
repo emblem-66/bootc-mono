@@ -3,13 +3,6 @@ FROM quay.io/fedora/fedora-bootc:latest AS builder
 
 RUN printf '[main]\nassumeyes=True\ninstall_weak_deps=False\ntsflags=nodocs\n' > /etc/dnf/dnf.conf
 
-#RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-#    --mount=type=tmpfs,dst=/var \
-#    --mount=type=tmpfs,dst=/tmp \
-#    --mount=type=tmpfs,dst=/run \
-#    rpm -qa --requires | grep -E 'python3|/usr/bin/python' \
-# && rpm -qa --queryformat '%{NAME}\t' --requires | awk '$2 ~ /python3|\/usr\/bin\/python/'
-
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
@@ -20,15 +13,7 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf install -y greenboot greenboot-default-health-checks
-
-#RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-#    --mount=type=tmpfs,dst=/var \
-#    --mount=type=tmpfs,dst=/tmp \
-#    --mount=type=tmpfs,dst=/run \
-#    dnf remove 'python3*' && \
-#    dnf remove -y 'sssd*' && \
-#    dnf remove -y 'qemu-user-static*' && \
+    dnf install greenboot greenboot-default-health-checks
 
 # shared base
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
@@ -36,33 +21,33 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
     dnf remove 'python3*' && \
-    dnf remove -y 'sssd*' && \
-    dnf remove -y 'qemu-user-static*' && \
-    dnf -y remove \
-    nvidia-gpu-firmware \
-    atheros-firmware \
-    mt7xxx-firmware \
-    brcmfmac-firmware \
-    tiwilink-firmware \
-    intel-audio-firmware \
-    cirrus-audio-firmware \
-    nxpwireless-firmware \
-    intel-npu-firmware \
-    qcom-wwan-firmware
+    dnf remove 'sssd*' && \
+    dnf remove 'qemu-user-static*' && \
+    dnf remove \
+        nvidia-gpu-firmware \
+        atheros-firmware \
+        mt7xxx-firmware \
+        brcmfmac-firmware \
+        tiwilink-firmware \
+        intel-audio-firmware \
+        cirrus-audio-firmware \
+        nxpwireless-firmware \
+        intel-npu-firmware \
+        qcom-wwan-firmware
 
 # desktop layer
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf -y remove intel-gpu-firmware
+    dnf remove intel-gpu-firmware
 
 # NAS layer
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf -y remove amd-gpu-firmware amd-ucode-firmware realtek-firmware
+    dnf remove amd-gpu-firmware amd-ucode-firmware realtek-firmware
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \

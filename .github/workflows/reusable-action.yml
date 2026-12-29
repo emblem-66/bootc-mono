@@ -177,7 +177,8 @@ jobs:
                  END {
                    for (p in b) if (!(p in a)) printf "+ %8.1f MB  %s\n", b[p]/1e6, p
                    for (p in a) if (!(p in b)) printf "- %8.1f MB  %s\n", a[p]/1e6, p
-                 }' base.txt new.txt | LC_ALL=C sort -k1,1 -k2,2rn
+                 #}' base.txt new.txt | LC_ALL=C sort -k1,1 -k2,2rn
+                 }' base.txt new.txt | LC_ALL=C sort -k1,1 -k4,4
             awk '{s[FILENAME]+=$2}
                  END {printf "Net: %+.1f MB\n", (s["new.txt"]-s["base.txt"])/1e6}' base.txt new.txt
             echo '```'

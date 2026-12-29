@@ -1,7 +1,7 @@
 # bootc-mono
 
 <!-- versions:test:start -->
-| Component | Previous (2026-12-28) | Current (2026-12-28) |
+| Component | Previous (2026-12-28) | Current (2026-12-29) |
 |---|---|---|
 | kernel | 7.3.11-300.fc45 | 7.3.11-300.fc45 |
 | kernel-core | 7.3.11-300.fc45 | 7.3.11-300.fc45 |

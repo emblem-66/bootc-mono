@@ -13,7 +13,8 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf install greenboot greenboot-default-health-checks
+    dnf install greenboot greenboot-default-health-checks && \
+    systemctl enable greenboot-healthcheck.service
 
 # shared base
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \

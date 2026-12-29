@@ -7,7 +7,8 @@ RUN printf '[main]\nassumeyes=True\ninstall_weak_deps=False\ntsflags=nodocs\n' >
 #    --mount=type=tmpfs,dst=/var \
 #    --mount=type=tmpfs,dst=/tmp \
 #    --mount=type=tmpfs,dst=/run \
-#    rpm -qa --requires | grep -E 'python3|/usr/bin/python'
+#    rpm -qa --requires | grep -E 'python3|/usr/bin/python' \
+# && rpm -qa --queryformat '%{NAME}\t' --requires | awk '$2 ~ /python3|\/usr\/bin\/python/'
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
@@ -19,25 +20,24 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    rpm -qa --queryformat '%{NAME}\t' --requires | awk '$2 ~ /python3|\/usr\/bin\/python/'
+    dnf install -y greenboot greenboot-default-health-checks
 
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=tmpfs,dst=/var \
-    --mount=type=tmpfs,dst=/tmp \
-    --mount=type=tmpfs,dst=/run \
-    dnf remove python3
-
-RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
-    --mount=type=tmpfs,dst=/var \
-    --mount=type=tmpfs,dst=/tmp \
-    --mount=type=tmpfs,dst=/run \
-    dnf remove -y 'sssd*' 'qemu-user-static*'
+#RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+#    --mount=type=tmpfs,dst=/var \
+#    --mount=type=tmpfs,dst=/tmp \
+#    --mount=type=tmpfs,dst=/run \
+#    dnf remove 'python3*' && \
+#    dnf remove -y 'sssd*' && \
+#    dnf remove -y 'qemu-user-static*' && \
 
 # shared base
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
+    dnf remove 'python3*' && \
+    dnf remove -y 'sssd*' && \
+    dnf remove -y 'qemu-user-static*' && \
     dnf -y remove \
     nvidia-gpu-firmware \
     atheros-firmware \

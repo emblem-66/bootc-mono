@@ -6,7 +6,7 @@ systemd bootc rpm-ostree selinux-policy
 
 # graphics, audio, desktop
 mesa-dri-drivers pipewire wireplumber
-gnome-shell plasma-workspace cosmic-comp niri umbriel hyprland sway noctalia
+gnome-shell plasma-workspace cosmic-comp niri umbriel hyprland sway noctalia dux-shell
 
 # containers
 flatpak podman distrobox toolbox docker-ce moby-engine containerd.io

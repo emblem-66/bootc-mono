@@ -12,6 +12,7 @@
 | selinux-policy | 45.35-1.fc45 | 45.35-1.fc45 |
 | mesa-dri-drivers | 26.3.3-1.fc45 | 26.3.3-1.fc45 |
 | niri | 26.12-1.fc45 | 26.12-1.fc45 |
+| dms | 2.2.2-1.fc45 | 2.2.2-1.fc45 |
 | podman | 6.2.1-1.fc45 | 6.2.1-1.fc45 |
 | toolbox | 0.4-1.fc45 | 0.4-1.fc45 |
 <!-- versions:test:end -->

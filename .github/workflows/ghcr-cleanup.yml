@@ -1,4 +1,4 @@
-name: Daily Image Cleanup
+name: ghcr.io cleanup
 on:
   schedule:
     - cron: '30 1 * * 1'

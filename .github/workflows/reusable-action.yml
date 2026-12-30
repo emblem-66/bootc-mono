@@ -194,6 +194,8 @@ jobs:
             --digestfile digest.txt "$IMAGE"
           skopeo inspect --raw --authfile "$HOME/.docker/config.json" \
             "docker://$IMAGE@$(cat digest.txt)" > new-manifest.json
+          skopeo copy --preserve-digests --authfile "$HOME/.docker/config.json" \
+            "docker://$IMAGE:latest" "docker://$IMAGE:$(date -u +%y%m%d)"
           {
             echo '### Push'
             echo "Digest: \`$(cat digest.txt)\`"
@@ -209,11 +211,11 @@ jobs:
             echo "Uncompressed: $(podman image inspect --format '{{.Size}}' "$IMAGE" | awk '{printf "%.0f", $1/1e6}') MB"
           } >> "$GITHUB_STEP_SUMMARY"
  
-      - name: Add date tag
-        run: |
-          skopeo copy --preserve-digests --authfile "$HOME/.docker/config.json" \
-            "docker://$IMAGE:latest" "docker://$IMAGE:$(date -u +%y%m%d)"
-          printf 'Tags: `latest`, `%s`\n' "$(date -u +%y%m%d)" >> "$GITHUB_STEP_SUMMARY"
+#      - name: Add date tag
+#        run: |
+#          skopeo copy --preserve-digests --authfile "$HOME/.docker/config.json" \
+#            "docker://$IMAGE:latest" "docker://$IMAGE:$(date -u +%y%m%d)"
+#          printf 'Tags: `latest`, `%s`\n' "$(date -u +%y%m%d)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Cosign
         uses: sigstore/cosign-installer@main

@@ -62,13 +62,15 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=tmpfs,dst=/var \
     --mount=type=tmpfs,dst=/tmp \
     --mount=type=tmpfs,dst=/run \
-    dnf copr enable yalter/niri && \
-    dnf copr enable duxlabs/dux && \
-    #dnf copr enable duxlabs/dux-repo && \
+    curl -fsSL -o /etc/yum.repos.d/yalter-niri.repo https://copr.fedorainfracloud.org/coprs/yalter/niri/repo/fedora-rawhide/yalter-niri-fedora-rawhide.repo && \
+    curl -fsSL -o /etc/yum.repos.d/duxlabs-dms.repo https://copr.fedorainfracloud.org/coprs/duxlabs/dms/repo/fedora-rawhide/duxlabs-dms-fedora-rawhide.repo && \
     dnf install -y niri && \
     dnf install -y dms && \
     dnf install -y dux-greeter && \
     dnf install -y dux-files dux-edit dux-search dux-icons dux-gop && \
     dnf install -y alacritty
+
+#    dnf copr enable yalter/niri && \
+#    dnf copr enable duxlabs/dux && \    
 
 RUN bootc container lint

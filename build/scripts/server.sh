@@ -6,7 +6,7 @@ dnf install intel-gpu-firmware
 
 # Docker
 dnf remove '*docker*'
-dnf config-manager addrepo --from-repofile https://download.docker.com/linux/fedora/docker-ce.repo
+curl -fsSL -o /etc/yum.repos.d/docker-ce.repo https://download.docker.com/linux/fedora/docker-ce.repo
 dnf install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 systemctl enable docker
 

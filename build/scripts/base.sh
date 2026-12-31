@@ -37,7 +37,7 @@ dnf install firewalld
 systemctl enable firewalld
 # Greenboot
 dnf install greenboot greenboot-default-health-checks
-#systemctl enable greenboot
+systemctl enable greenboot-healthcheck.service
 # Smartd
 dnf install smartmontools
 systemctl enable smartd

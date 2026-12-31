@@ -57,7 +57,8 @@ wanted_packages=(
 	"btop"
 	"rsync"
 	"fzf"
-	"nvme-cli""pciutils"
+	"nvme-cli"
+	"pciutils"
 	"usbutils"
 	"ethtool"
 )

@@ -2,7 +2,7 @@
 set -xeuo pipefail
 
 # ─── Terra ────────────────────────────────────────────────────────────────────
-dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release terra-gpg-keys
+#dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release terra-gpg-keys
 
 # ─── Debloat ──────────────────────────────────────────────────────────────────
 unwanted_packages=(

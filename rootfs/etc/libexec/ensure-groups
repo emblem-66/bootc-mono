@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+groups=(docker)
+
+for group in "${groups[@]}"; do
+    getent group "$group" >/dev/null || groupadd --system "$group"
+
+    # every member of wheel (your admin users)
+    for user in $(getent group wheel | cut -d: -f4 | tr ',' ' '); do
+        if ! id -nG "$user" | grep -qw "$group"; then
+            usermod -aG "$group" "$user"
+            echo "added $user to $group"
+        fi
+    done
+done

@@ -35,7 +35,7 @@ systemctl enable firewalld
 curl -fsSL -o /etc/yum.repos.d/tailscale.repo https://pkgs.tailscale.com/stable/fedora/tailscale.repo
 dnf install tailscale
 systemctl enable tailscaled
-firewall-offline-cmd --add-service=ssh
+#firewall-offline-cmd --add-service=ssh
 firewall-offline-cmd --zone=trusted --add-interface=tailscale0
 # Greenboot
 dnf install greenboot greenboot-default-health-checks

@@ -63,7 +63,7 @@ wanted_packages=(
 )
 
 for pkg in "${wanted_packages[@]}"; do
-  dnf remove "$pkg"
+  dnf install "$pkg"
 done
 
 # ─── Passwordless sudo ────────────────────────────────────────────────────────

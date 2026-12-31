@@ -28,13 +28,15 @@ done
 rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
 
 # ─── System services ──────────────────────────────────────────────────────────
+# Firewall
+dnf install firewalld
+systemctl enable firewalld
 # Tailscale
 curl -fsSL -o /etc/yum.repos.d/tailscale.repo https://pkgs.tailscale.com/stable/fedora/tailscale.repo
 dnf install tailscale
 systemctl enable tailscaled
-# Firewall
-dnf install firewalld
-systemctl enable firewalld
+firewall-offline-cmd --add-service=ssh
+firewall-offline-cmd --zone=trusted --add-interface=tailscale0
 # Greenboot
 dnf install greenboot greenboot-default-health-checks
 systemctl enable greenboot-healthcheck.service

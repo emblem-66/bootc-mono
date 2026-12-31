@@ -6,7 +6,7 @@ set -xeuo pipefail
 
 # ─── Debloat ──────────────────────────────────────────────────────────────────
 unwanted_packages=(
-	"qemu-user-static*"
+  "qemu-user-static*"
   "sssd*"
   "python3*"
   "nvidia-gpu-firmware"
@@ -26,30 +26,6 @@ for pkg in "${unwanted_packages[@]}"; do
 done
 
 rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
-
-# ─── Base Packages ────────────────────────────────────────────────────────────
-
-
-
-
-dnf install \
-	zram-generator-defaults \
-	smartmontools \
-	lm_sensors \
-	btop \
-	fzf \
-	rsync \
-	nvme-cli \
-	pciutils \
-	usbutils \
-	ethtool \
-
-
-
-#mkdir -p /usr/lib/systemd/system/bootc-fetch-apply-updates.service.d
-##printf '[Service]\nExecStart=\nExecStart=/usr/bin/bootc upgrade --quiet\n' > /usr/lib/systemd/system/bootc-fetch-apply-updates.service.d/10-stage-only.conf
-#systemctl enable bootc-fetch-apply-updates.timer
-
 
 # ─── System services ──────────────────────────────────────────────────────────
 # Tailscale
@@ -72,9 +48,9 @@ systemctl enable systemd-oomd
 dnf install fwupd
 systemctl enable fwupd-refresh.timer
 
-
 # ─── Packages ─────────────────────────────────────────────────────────────────
 wanted_packages=(
+	"python3"
 	"zram-generator-defaults"
 	"smartmontools"
 	"lm_sensors"

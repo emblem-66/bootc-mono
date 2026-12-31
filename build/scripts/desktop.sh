@@ -1,140 +1,28 @@
 #!/usr/bin/env bash
 set -xeuo pipefail
 
-# ─── Terra ────────────────────────────────────────────────────────────────────
-dnf install --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release terra-gpg-keys
+# RX9070, ASUS TUF B550 Gaming Plus
+dnf install amd-gpu-firmware amd-ucode-firmware realtek-firmware
 
-# ─── Debloat ──────────────────────────────────────────────────────────────────
-unwanted_packages=(
-	"qemu-user-static*"
-  "sssd*"
-  "python3*"
-  "nvidia-gpu-firmware"
-  "atheros-firmware"
-  "mt7xxx-firmware"
-  "brcmfmac-firmware"
-  "tiwilink-firmware"
-  "intel-audio-firmware"
-  "cirrus-audio-firmware"
-  "nxpwireless-firmware"
-  "intel-npu-firmware"
-  "qcom-wwan-firmware"
-)
+dnf install distrobox
 
-for pkg in "${unwanted_packages[@]}"; do
-  dnf remove "$pkg"
-done
+# Bibata Cursor
+REPO=https://github.com/rtgiskard/bibata_cursor
+ASSET=Bibata-Modern-Ice.svg.tar.zst
+DEST=/usr/share/icons
+# mkdir -p "$DEST"
+curl -fsSL "$REPO/releases/latest/download/$ASSET" | tar --zstd -x -C "$DEST"
+# mkdir -p /usr/share/icons
+# curl -fsSL https://github.com/rtgiskard/bibata_cursor/releases/latest/download/Bibata-Modern-Ice.svg.tar.zst | tar --zstd -x -C /usr/share/icons
 
-rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/*
-
-
-# desktop layer
-
-dnf -y remove intel-gpu-firmware
-
-# NAS layer
-
-dnf -y remove amd-gpu-firmware amd-ucode-firmware realtek-firmware
-
-
-# ─── Base Packages ────────────────────────────────────────────────────────────
-wanted_packages=(
-  "tailscale"
-	"firewalld"
-	"zram-generator-defaults"
-  "smartmontools"
-	"lm_sensors"
-	"btop"
-	"rsync"
-  "fzf"
-  "nvme-cli"
-  "pciutils"
-  "usbutils"
-  "ethtool"
-)
-
-for pkg in "${wanted_packages[@]}"; do
-  dnf remove "$pkg"
-done
-
-
-#dnf install -y dnf-plugins-core
-
-dnf install -y \
-	tailscale \
-	firewalld \
-	zram-generator-defaults \
-  smartmontools \
-	lm_sensors \
-	btop \
-	fzf \
-	rsync \
-  nvme-cli \
-  pciutils \
-  usbutils \
-  ethtool \
-
-# Greenboot
-# greenboot greenboot-default-health-checks
-
-
-dnf install -y tailscale
-systemctl enable tailscaled 
-
-dnf install -y smartmontools
-systemctl enable smartd
-
-dnf install -y firewalld
-systemctl enable firewalld
-
-#dnf install -y btrfsmaintenance
-#systemctl enable btrfs-scrub.timer 
-
-dnf install -y systemd-oomd-defaults
-systemctl enable systemd-oomd
-
-dnf install -y fwupd
-systemctl enable fwupd-refresh.timer
-
-# ─── Passwordless sudo ────────────────────────────────────────────────────────
-echo "%wheel ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-passwordless-sudo
-chmod 0440 /etc/sudoers.d/90-passwordless-sudo
-visudo -cf /etc/sudoers.d/90-passwordless-sudo
-
-# ─── Tailscale ────────────────────────────────────────────────────────────────
-curl -fsSL -o /etc/yum.repos.d/tailscale.repo https://pkgs.tailscale.com/stable/fedora/tailscale.repo
-dnf install -y tailscale
-systemctl enable tailscaled
-
-
-# ─── Auto updates ─────────────────────────────────────────────────────────────
-cat /usr/lib/systemd/system/bootc-fetch-apply-updates.service
-sed -i 's|^ExecStart=.*|ExecStart=/usr/bin/bootc update --quiet|' /usr/lib/systemd/system/bootc-fetch-apply-updates.service
-systemctl enable bootc-fetch-apply-updates.timer
-
-#mkdir -p /usr/lib/systemd/system/bootc-fetch-apply-updates.service.d
-##printf '[Service]\nExecStart=\nExecStart=/usr/bin/bootc upgrade --quiet\n' > /usr/lib/systemd/system/bootc-fetch-apply-updates.service.d/10-stage-only.conf
-#systemctl enable bootc-fetch-apply-updates.timer
-
-# ─── Firewall ─────────────────────────────────────────────────────────────────
-dnf install -y firewalld
-systemctl enable firewalld
-
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-
-
-
+# Niri & DMS
+#dnf copr enable duxlabs/dms
+#dnf install niri dms
+#systemctl --user add-wants niri.service dms
+curl -fsSL -o /etc/yum.repos.d/yalter-niri.repo https://copr.fedorainfracloud.org/coprs/yalter/niri/repo/fedora-rawhide/yalter-niri-fedora-rawhide.repo
+curl -fsSL -o /etc/yum.repos.d/duxlabs-dms.repo https://copr.fedorainfracloud.org/coprs/duxlabs/dms/repo/fedora-rawhide/duxlabs-dms-fedora-rawhide.repo
+dnf install -y niri
+dnf install -y dms
+dnf install -y dux-greeter
+dnf install -y dux-files dux-edit dux-search #dux-icons dux-gop
+dnf install -y alacritty

@@ -1,0 +1,11 @@
+[Unit]
+Description=Ensure admin users are in required groups
+After=systemd-sysusers.service
+Before=systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/ensure-groups
+
+[Install]
+WantedBy=multi-user.target

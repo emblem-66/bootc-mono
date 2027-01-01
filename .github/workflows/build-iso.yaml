@@ -77,7 +77,8 @@ jobs:
           \`\`\`
           NOTES
           gh release delete "$TAG" --yes --cleanup-tag || true
-          gh release create "$TAG" release/* --title "$NAME ISO" --notes-file notes.md --target "$GITHUB_SHA" --latest=false
+          gh release create "$TAG" release/* --title "$NAME ISO" --notes-file notes.md --latest=false
+#gh release create "$TAG" release/* --title "$NAME ISO" --notes-file notes.md --target "$GITHUB_SHA" --latest=false
           echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Summary

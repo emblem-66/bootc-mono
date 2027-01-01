@@ -1,12 +1,12 @@
-name: Build desktop ISO
+name: Build test ISO
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '0 0 */3 * *'
+#  schedule:
+#    - cron: '0 0 1 1 1'
 
 env:
-  IMAGE: ghcr.io/emblem-66/test:latest # your image, all lowercase
+  IMAGE: ghcr.io/${{ github.repository_owner }}/test:latest # your image, all lowercase
   NAME: test
 
 concurrency:

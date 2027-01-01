@@ -11,8 +11,8 @@ dnf install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-co
 systemctl enable docker
 
 # Cockpit
-dnf install cockpit
-systemctl enable cockpit.socket #.service cockpit.socket
+#dnf install cockpit
+#systemctl enable cockpit.socket #.service cockpit.socket
 
 # RXTX4816 Cockpit compose
 # https://github.com/RXTX4816/cockpit-compose

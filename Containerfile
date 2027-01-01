@@ -15,4 +15,4 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     bash /ctx/scripts/base.sh && \
     bash /ctx/scripts/server.sh
 
-RUN bootc container lint
+RUN --network=none bootc container lint

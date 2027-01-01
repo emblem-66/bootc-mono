@@ -23,6 +23,7 @@
 - [Desktop ISO](https://github.com/emblem-66/bootc-mono/releases/tag/iso-desktop)
 - [Server ISO](https://github.com/emblem-66/bootc-mono/releases/tag/iso-server)
 
+- [Test ISO](https://github.com/emblem-66/bootc-mono/releases/tag/iso-test)
 
 ## Desktop
 

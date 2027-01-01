@@ -1,12 +1,14 @@
 # kernel
-kernel kernel-core kernel-cachyos kernel-cachyos-core kernel-cachyos-lto kernel-cachyos-lto-core linux-firmware
+kernel kernel-cachyos kernel-cachyos-lto linux-firmware
 
 # base
-systemd bootc rpm-ostree selinux-policy
+systemd bootc rpm-ostree #selinux-policy
 
 # graphics, audio, desktop
 mesa-dri-drivers pipewire wireplumber
-gnome-shell plasma-workspace cosmic-comp niri umbriel hyprland sway noctalia dms
+gnome-shell plasma-workspace cosmic-comp 
+niri umbriel hyprland sway 
+noctalia dms
 
 # containers
 flatpak podman distrobox toolbox docker-ce moby-engine containerd.io

@@ -80,3 +80,5 @@ sed -i 's|^ExecStart=.*|ExecStart=/usr/bin/bootc update --quiet|' /usr/lib/syste
 systemctl enable bootc-fetch-apply-updates.timer
 
 # ──────────────────────────────────────────────────────────────────────────────
+
+systemctl mask systemd-remount-fs.service

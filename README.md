@@ -18,6 +18,11 @@
 | tailscale | 1.106.6-1 | 1.106.6-1 |
 <!-- versions:test:end -->
 
+## Isos?
+### Downloads
+- [Desktop ISO](https://github.com/emblem-66/bootc-mono/releases/tag/iso-desktop)
+- [Server ISO](https://github.com/emblem-66/bootc-mono/releases/tag/iso-server)
+
 
 ## Desktop
 

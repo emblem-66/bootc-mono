@@ -1,5 +1,9 @@
 # bootc-mono
 
+## test
+
+- [Test](https://github.com/emblem-66/bootc-mono/releases/tag/iso-test)
+
 <!-- versions:test:start -->
 | Component | Previous (2027-01-01) | Current (2027-01-01) |
 |---|---|---|
@@ -18,12 +22,12 @@
 | tailscale | 1.106.6-1 | 1.106.6-1 |
 <!-- versions:test:end -->
 
-## Isos?
-### Downloads
-- [Desktop ISO](https://github.com/emblem-66/bootc-mono/releases/tag/iso-desktop)
-- [Server ISO](https://github.com/emblem-66/bootc-mono/releases/tag/iso-server)
 
-- [Test ISO](https://github.com/emblem-66/bootc-mono/releases/tag/iso-test)
+
+
+## Installer ISOs
+- [Desktop](https://github.com/emblem-66/bootc-mono/releases/tag/iso-desktop)
+- [Server](https://github.com/emblem-66/bootc-mono/releases/tag/iso-server)
 
 ## Desktop
 

@@ -38,6 +38,9 @@ jobs:
       - name: Action checkout
         uses: actions/checkout@main
 
+      - name: Space before build
+        run: df -h /
+
       - name: Check required files
         run: |
           test -f "$CONTAINERFILE"

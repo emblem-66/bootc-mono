@@ -29,6 +29,3 @@ systemctl enable cockpit.socket #.service cockpit.socket
 # https://github.com/45Drives/cockpit-file-sharing
 # dnf install -y "$(curl -s https://api.github.com/repos/45Drives/cockpit-file-sharing/releases/latest | grep -o 'https://[^"]*el9\.noarch\.rpm' | head -n1)"
 
-
-chmod 0755 /usr/libexec/ensure-groups
-systemctl enable firewalld.service ensure-groups.service

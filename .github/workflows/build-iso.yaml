@@ -22,18 +22,28 @@ jobs:
       packages: read # pull the image
 
     steps:
-      - name: Checkout
+      - name: Action checkout
         uses: actions/checkout@main
 
-      - name: Mount BTRFS for podman storage
-        uses: ublue-os/container-storage-action@911baca08baf30c8654933e9e9723cb399892140
-        continue-on-error: true
-        with:
-          target-dir: /var/lib/containers
-          mount-opts: compress-force=zstd:2
+      - name: Space before build
+        run: df -h /
 
-      - name: Log in to GHCR
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+#      - name: Mount BTRFS for podman storage
+#        uses: ublue-os/container-storage-action@911baca08baf30c8654933e9e9723cb399892140
+#        continue-on-error: true
+#        with:
+#          target-dir: /var/lib/containers
+#          mount-opts: compress-force=zstd:2
+
+   #   - name: Log in to GHCR
+   #     run: echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Login
+        uses: docker/login-action@master
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build ISO
         id: build
@@ -54,7 +64,7 @@ jobs:
           mkdir release
           HASH=$(sudo sha256sum "$ISO" | cut -d' ' -f1)
           echo "$HASH  $NAME.iso" > "release/$NAME.iso.sha256"
-          sudo split -b 1900M -d -a 2 "$ISO" "release/$NAME.iso.part"
+          sudo split -b 500M -d -a 2 "$ISO" "release/$NAME.iso.part"
           sudo rm "$ISO"
           sudo chown -R "$USER" release
 

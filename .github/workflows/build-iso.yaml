@@ -1,0 +1,84 @@
+name: Build desktop ISO
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 */3 * *'
+
+env:
+  IMAGE: ghcr.io/emblem-66/test:latest # your image, all lowercase
+  NAME: test
+
+concurrency:
+  group: iso-test
+
+jobs:
+  iso:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write # create the release
+      packages: read # pull the image
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+
+      - name: Mount BTRFS for podman storage
+        uses: ublue-os/container-storage-action@911baca08baf30c8654933e9e9723cb399892140
+        continue-on-error: true
+        with:
+          target-dir: /var/lib/containers
+          mount-opts: compress-force=zstd:2
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build ISO
+        id: build
+        uses: osbuild/bootc-image-builder-action@main
+        with:
+          builder-image: quay.io/centos-bootc/bootc-image-builder:latest
+          config-file: ./iso/${{ env.NAME }}.toml
+          image: ${{ env.IMAGE }}
+          types: anaconda-iso
+          rootfs: btrfs
+          additional-args: --use-librepo=True
+
+      - name: Split ISO
+        run: |
+          set -euo pipefail
+          ISO=$(sudo find "${{ steps.build.outputs.output-directory }}" -name '*.iso' -print -quit)
+          [ -n "$ISO" ] || { echo "No ISO found"; exit 1; }
+          mkdir release
+          HASH=$(sudo sha256sum "$ISO" | cut -d' ' -f1)
+          echo "$HASH  $NAME.iso" > "release/$NAME.iso.sha256"
+          sudo split -b 1900M -d -a 2 "$ISO" "release/$NAME.iso.part"
+          sudo rm "$ISO"
+          sudo chown -R "$USER" release
+
+      - name: Publish release
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="iso-$NAME"
+          cat > notes.md <<NOTES
+          Built $(date -u +%F) from \`$IMAGE\`
+
+          Download every file below into one folder, then:
+
+          Linux / macOS:
+          \`\`\`
+          cat $NAME.iso.part* > $NAME.iso
+          sha256sum -c $NAME.iso.sha256
+          \`\`\`
+          NOTES
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" release/* --title "$NAME ISO" --notes-file notes.md --target "$GITHUB_SHA" --latest=false
+          echo "url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Summary
+        run: echo "### [Download the $NAME ISO](${{ steps.publish.outputs.url }})" >> "$GITHUB_STEP_SUMMARY"
